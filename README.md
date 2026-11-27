@@ -1,6 +1,6 @@
 # Vale | Gestão Financeira
 
-PWA estático para importar planilhas XLSX, CSV, XLS ou por link do Google Planilhas, acompanhar o dashboard e compartilhar lançamentos filtrados em PNG.
+PWA estático para importar planilhas XLSX, CSV ou XLS, acompanhar o dashboard e compartilhar lançamentos filtrados em PNG.
 
 ## Executar
 
