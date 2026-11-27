@@ -8,7 +8,12 @@
 <div class="layout">
 <section class="card upload"><h2>Importar planilha</h2><p>Selecione o arquivo desejado.</p>
 <div id="drop" class="drop"><span class="upload-icon" aria-hidden="true">⇧</span><strong>Arraste a planilha ou selecione o arquivo</strong><span>Formatos aceitos: XLSX e CSV</span><button id="choose" class="primary">Selecionar arquivo</button><input id="file" type="file" accept=".xlsx,.csv" hidden></div>
+<form id="sheets-import" class="sheets-import">
+<label for="sheets-url">Link do Google Planilhas</label>
+<div><input id="sheets-url" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/…" required><button class="primary">Importar link</button></div>
+</form>
 <p id="notice" role="status" hidden></p>
+<a id="sheets-download" hidden target="_blank" rel="noopener noreferrer">Baixar pelo Google Planilhas</a>
 </section>
 </div></section>
 <section id="dashboard" aria-labelledby="dashboard-title" tabindex="-1" hidden>

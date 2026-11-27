@@ -63,24 +63,81 @@ function message(text,error=false){
   $('notice').classList.toggle('error',error);
   $('notice').hidden=!text;
 }
+function expensesSheet(workbook){
+  const sheets=workbook.SheetNames.flatMap(name=>{
+    const sheet=workbook.Sheets[name];
+    const result=parse(XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,blankrows:false,defval:''}));
+    return result?[{name,...result}]:[];
+  });
+  if(!sheets.length) throw Error('Nenhuma aba contém as colunas Vencimento, Número do título, Categoria, Descrição, Valor e Status.');
+  return sheets.find(sheet=>clean(sheet.name)==='contas a pagar')
+    ?? sheets.find(sheet=>sheet.data.length)
+    ?? sheets[0];
+}
+function googleSheetExport(value){
+  try{
+    const url=new URL(value);
+    if(url.origin!=='https://docs.google.com') return null;
+    const published=url.pathname.match(/^\/spreadsheets\/d\/e\/([\w-]+)\/(?:pub(?:html)?)(?:\/|$)/);
+    if(published){
+      const exportURL=new URL('/spreadsheets/d/e/'+published[1]+'/pub',url.origin);
+      exportURL.searchParams.set('output','csv');
+      const gid=url.searchParams.get('gid');
+      if(gid&&/^\d+$/.test(gid)) exportURL.searchParams.set('gid',gid);
+      return {url:exportURL,format:'csv'};
+    }
+    const sheet=url.pathname.match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/);
+    if(!sheet||sheet[1]==='e') return null;
+    return {url:new URL('/spreadsheets/d/'+sheet[1]+'/export?format=xlsx',url.origin),format:'xlsx'};
+  }catch{
+    return null;
+  }
+}
+$('sheets-import').onsubmit=async event=>{
+  event.preventDefault();
+  const run=++importRun;
+  const download=$('sheets-download');
+  download.hidden=true;
+  const source=googleSheetExport($('sheets-url').value.trim());
+  if(!source){
+    message('Informe um link válido do Google Planilhas.',true);
+    return;
+  }
+  message('Lendo no Google Planilhas…');
+  let workbook;
+  try{
+    const response=await fetch(source.url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)});
+    if(!response.ok||response.headers.get('content-type')?.includes('text/html')) throw Error();
+    const csv=source.format==='csv';
+    workbook=XLSX.read(csv?await response.text():await response.arrayBuffer(),{raw:true,cellDates:true,type:csv?'string':'array'});
+  }catch{
+    if(run!==importRun) return;
+    message('Não foi possível ler o link diretamente. Se a planilha for restrita, baixe pelo Google com sua conta e carregue o arquivo aqui.',true);
+    download.href=source.url.href;
+    download.hidden=false;
+    return;
+  }
+  if(run!==importRun) return;
+  try{
+    const sheet=expensesSheet(workbook);
+    message('');
+    start(sheet.data);
+    $('dashboard').focus({preventScroll:true});
+  }catch(error){
+    message(error.message,true);
+  }
+};
 async function loadFile(file) {
   if(!file) return;
   const run=++importRun;
+  $('sheets-download').hidden=true;
   message('Lendo planilha…');
   try {
     const ext=file.name.split('.').pop().toLowerCase();
     if(!['xlsx','csv'].includes(ext)) throw Error('Selecione um arquivo XLSX ou CSV.');
     const workbook=XLSX.read(ext==='csv'?await file.text():await file.arrayBuffer(),{raw:true,cellDates:true,type:ext==='csv'?'string':'array'});
     if(run!==importRun) return;
-    const sheets=workbook.SheetNames.flatMap(name=>{
-      const sheet=workbook.Sheets[name];
-      const result=parse(XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,blankrows:false,defval:''}));
-      return result?[{name,...result}]:[];
-    });
-    if(!sheets.length) throw Error('Nenhuma aba contém as colunas Vencimento, Número do título, Categoria, Descrição, Valor e Status.');
-    const sheet=sheets.find(s=>clean(s.name)==='contas a pagar')
-      ?? sheets.find(s=>s.data.length)
-      ?? sheets[0];
+    const sheet=expensesSheet(workbook);
     message('');
     start(sheet.data);
     $('dashboard').focus({preventScroll:true});

@@ -103,3 +103,8 @@ body:has(.bottom-nav:not([hidden])){padding-bottom:calc(76px + env(safe-area-ins
 }
 
 @media(max-width:767px){main{touch-action:pan-y pinch-zoom}}
+.sheets-import{margin-top:18px}
+.sheets-import label{display:block;margin-bottom:7px;font-weight:650}
+.sheets-import div{display:flex;gap:8px;flex-wrap:wrap}
+.sheets-import input{flex:1 1 200px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;color:var(--dark)}
+#sheets-download{color:var(--accent)}
