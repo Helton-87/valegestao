@@ -134,7 +134,7 @@ async function loadFile(file) {
   message('Lendo planilha…');
   try {
     const ext=file.name.split('.').pop().toLowerCase();
-    if(!['xlsx','csv'].includes(ext)) throw Error('Selecione um arquivo XLSX ou CSV.');
+    if(!['xlsx','csv','xls'].includes(ext)) throw Error('Selecione um arquivo XLSX, CSV ou XLS.');
     const workbook=XLSX.read(ext==='csv'?await file.text():await file.arrayBuffer(),{raw:true,cellDates:true,type:ext==='csv'?'string':'array'});
     if(run!==importRun) return;
     const sheet=expensesSheet(workbook);
@@ -377,7 +377,6 @@ function render(){
   bars('top-expenses',group(summaryRows,r=>r.description).sort(ranked).slice(0,5),description=>
     showBreakdown(summaryRows.filter(row=>row.description===description)));
 }
-$('choose').onclick=()=>$('file').click();
 $('file').onchange=event=>{loadFile(event.target.files[0]);event.target.value='';};
 $('drop').ondragover=event=>{event.preventDefault();$('drop').classList.add('drag');};
 $('drop').ondragleave=()=>$('drop').classList.remove('drag');
@@ -560,7 +559,7 @@ for(const button of document.querySelectorAll('.bottom-nav button')){
     }
     if(name!=='importacao'&&!hasImport){
       message('Importe uma planilha para acessar esta tela.');
-      $('choose').focus();
+      $('file').focus();
       return;
     }
     if(name==='entries') renderEntries();
@@ -599,7 +598,7 @@ $('cancel-import').onclick=()=>$('confirm-import').close();
 $('return-import').onclick=()=>{
   $('confirm-import').close();
   screen('importacao');
-  $('choose').focus({preventScroll:true});
+  $('file').focus({preventScroll:true});
 };
 const details=$('entry-details');
 const paymentCode=$('payment-code');
