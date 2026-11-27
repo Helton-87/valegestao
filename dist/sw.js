@@ -2,11 +2,11 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'vale-shell:' + scope + ':';
-const cacheName = cachePrefix + '1';
+const cacheName = cachePrefix + '2';
 const indexURL = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html', 'style.css', 'app.js', 'xlsx.min.js', 'vale-logo.svg',
-  'manifest.webmanifest', 'icon-192.png', 'icon-512.png'
+  'manifest.webmanifest', 'vale-app-192.png', 'vale-app-512.png'
 ].map(path => new URL(path, scope).href));
 
 self.addEventListener('install', event => {
