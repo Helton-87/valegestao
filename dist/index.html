@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Importe sua planilha e acompanhe suas despesas por vencimento."><meta name="theme-color" content="#0d2353"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="vale-app-192.png"><link rel="apple-touch-icon" href="vale-app-192.png"><title>Vale &#124; Gestão Financeira</title><link rel="stylesheet" href="style.css"><script defer src="xlsx.min.js"></script><script defer src="app.js"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Importe sua planilha e acompanhe suas despesas por vencimento."><meta name="theme-color" content="#0d2353"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="vale-app-192.png"><link rel="apple-touch-icon" href="vale-app-192.png"><title>Vale &#124; Gestão Financeira</title><link rel="stylesheet" href="style.css"><script defer src="xlsx.min.js"></script><script defer src="app.js"></script><script defer src="revenue.js"></script></head>
 <body>
 <header><div class="top"><a class="brand" href="#importacao" aria-label="Vale | Gestão Financeira, importação"><img class="brand-icon" src="vale-logo.svg" alt="" width="38" height="38"><span class="brand-name">Vale | Gestão Financeira<span class="brand-subtitle" id="dashboard-title">Dashboard Financeiro</span></span></a><div class="header-actions" id="header-actions"><button type="button" id="open-filters" class="secondary" aria-haspopup="dialog" hidden aria-label="Filtros" title="Filtros"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></svg><span>Filtros</span></button><button type="button" class="secondary" id="clear-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar Filtro</span></button><button type="button" class="secondary" id="clear-entry-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar Filtro</span></button></div></div></header>
 <main>
@@ -7,7 +7,7 @@
 <div class="hero"><span class="eyebrow">CONTAS A PAGAR</span><h1>Gestão Financeira</h1><p>Importe sua planilha para acompanhar despesas e vencimentos.</p></div>
 <div class="layout">
 <section class="card upload"><h2>Importar planilha</h2><p>Selecione o arquivo desejado.</p>
-<div id="drop" class="drop"><span class="upload-icon" aria-hidden="true">⇧</span><strong>Arraste a planilha ou selecione o arquivo</strong><span>Formatos aceitos: XLSX, CSV e XLS</span><label class="file-picker primary" for="file">Selecionar arquivo<input id="file" type="file" accept=".xlsx,.csv,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.ms-excel"></label></div>
+<div id="drop" class="drop"><span class="upload-icon" aria-hidden="true">⇧</span><strong>Arraste a planilha ou selecione o arquivo</strong><span>Formatos aceitos: XLSX, CSV e XLS</span><button type="button" id="open-revenue" class="secondary">Abrir Faturamento</button><label class="file-picker primary" for="file">Selecionar arquivo<input id="file" type="file" accept=".xlsx,.csv,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/vnd.ms-excel"></label></div>
 <p id="notice" role="status" hidden></p>
 </section>
 </div></section>
@@ -33,7 +33,44 @@
 <p id="share-feedback" role="status" hidden></p>
 </section>
 </section>
+<section id="revenue" aria-labelledby="revenue-title" tabindex="-1" hidden>
+<div class="revenue-toolbar">
+<h1 id="revenue-title">Faturamento</h1>
+<div class="filter-actions">
+<label class="file-picker primary" for="revenue-files">Adicionar XMLs<input id="revenue-files" type="file" accept=".xml,application/xml,text/xml" multiple></label>
+<button type="button" id="revenue-drive" class="secondary">Google Drive</button>
+<button type="button" id="revenue-open-filter" class="secondary">Filtros</button>
+<button type="button" id="revenue-clear-filter" class="secondary">Limpar Filtro</button>
+</div>
+</div>
+<p id="revenue-status" role="status" hidden></p>
+<div class="kpis revenue-kpis">
+<div class="card kpi"><span>Faturamento total</span><strong id="revenue-total"></strong></div>
+<div class="card kpi"><span>Maior mês de faturamento</span><strong id="revenue-best"></strong><small id="revenue-best-month"></small></div>
+</div>
+<section class="card chart"><h2>Faturamento por mês</h2><div id="revenue-monthly"></div></section>
+<section class="card chart" id="revenue-daily-card" hidden><div class="daily-heading"><h2 id="revenue-daily-title">Faturamento por dia</h2><button type="button" id="revenue-back" class="secondary">Ver todos os meses</button></div><div id="revenue-daily"></div></section>
+<div class="revenue-ranks">
+<section class="card chart"><h2>10 produtos mais vendidos</h2><div id="revenue-products"></div></section>
+<section class="card chart"><h2>10 clientes por faturamento</h2><div id="revenue-customers"></div></section>
+</div>
+<section class="card chart" id="revenue-details-card" hidden><h2 id="revenue-details-title">Notas da seleção</h2><div class="table-scroll"><table><thead><tr><th>Emissão</th><th>Modelo</th><th>Nota</th><th>Cliente</th><th>Valor</th></tr></thead><tbody id="revenue-notes"></tbody></table></div></section>
+</section>
 </main>
+<dialog id="revenue-filter-dialog" class="glass-dialog" aria-labelledby="revenue-filter-title">
+<form id="revenue-filter-form">
+<h2 id="revenue-filter-title">Filtros de faturamento</h2>
+<div class="filter-fields"><label>Emissão inicial<input name="from" type="date"></label><label>Emissão final<input name="to" type="date"></label><label>Modelo<select name="model"><option value="">Todos</option><option value="55">NF-e</option><option value="65">NFC-e</option></select></label><label>Produto<select name="product"></select></label><label>Cliente<select name="customer"></select></label></div>
+<p id="revenue-filter-error" role="alert" hidden></p>
+<div class="filter-actions"><button type="button" class="secondary" id="revenue-cancel-filter">Cancelar</button><button class="primary">Aplicar filtros</button></div>
+</form></dialog>
+<dialog id="revenue-drive-dialog" class="glass-dialog" aria-labelledby="revenue-drive-title">
+<form id="revenue-drive-form">
+<h2 id="revenue-drive-title">Conectar Google Drive</h2>
+<p>Autorize sua conta Google para ler os XMLs da pasta. A sincronização ocorre enquanto o Vale estiver aberto e autorizado.</p>
+<div class="filter-fields"><label>Link da pasta do Drive<input name="folder" type="url" required></label><label>ID do cliente OAuth do Google<input name="client" type="text" required placeholder="…apps.googleusercontent.com"></label></div>
+<div class="filter-actions"><button type="button" id="revenue-cancel-drive" class="secondary">Cancelar</button><button class="primary">Conectar e sincronizar</button></div>
+</form></dialog>
 <dialog id="confirm-import" class="glass-dialog" aria-labelledby="confirm-import-title">
 <h2 id="confirm-import-title">Voltar à tela de importação?</h2>
 <p>Confirme para voltar à tela inicial.</p>
@@ -88,5 +125,5 @@
 <button type="button" data-screen="importacao" aria-haspopup="dialog" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Importar</button>
 <button type="button" data-screen="dashboard"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M7 15v-4m5 4V5m5 10V8"/></svg>Dashboard</button>
 <button type="button" data-screen="entries"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h6"/></svg>Lançamentos</button>
-</nav>
+<button type="button" data-screen="revenue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M5 15l5-5 4 2 5-7m-4 0h4v4"/></svg>Faturamento</button></nav>
 </body></html>

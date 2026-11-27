@@ -104,7 +104,7 @@ placeEntryFilterButton();
 function screen(name){
   activeScreen=name;
   document.querySelector('.bottom-nav').hidden=name==='importacao';
-  for(const id of ['importacao','dashboard','entries']) $(id).hidden=id!==name;
+  for(const id of ['importacao','dashboard','entries','revenue']) $(id).hidden=id!==name;
   $('open-filters').hidden=name!=='dashboard';
   $('clear-filters').hidden=name!=='dashboard';
   updateEntryFilterButton();
@@ -113,7 +113,7 @@ function screen(name){
     if(button.dataset.screen===name) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
-  $('dashboard-title').textContent=name==='entries'?'Lançamentos':'Dashboard Financeiro';
+  $('dashboard-title').textContent=name==='entries'?'Lançamentos':name==='revenue'?'Faturamento':'Dashboard Financeiro';
   window.scrollTo(0,0);
 }
 function start(data){
@@ -145,7 +145,7 @@ function svgEl(tag,attrs={},value){
   if(value!==undefined) node.textContent=value;
   return node;
 }
-function plot(id,values,format,pick,selected,line,overdueDates) {
+function plot(id,values,format,pick,selected,line,overdueDates=new Set(),title=line?'Totais por mês':'Totais por dia') {
   if(!values.length) return empty(id);
   const width=line?Math.max(630,values.length*88+108,window.innerWidth>=768?$(id).clientWidth:0):values.length*56+108, height=248, left=84, top=22, bottom=207;
   const low=Math.min(0,...values.map(v=>v[1])), high=Math.max(1,...values.map(v=>v[1]));
@@ -154,7 +154,7 @@ function plot(id,values,format,pick,selected,line,overdueDates) {
   const x=i=>left+step*(i+.5);
   const wrapper=document.createElement('div');
   wrapper.className='plot';
-  const svg=svgEl('svg',{width,height,role:'group','aria-label':line?'Totais por mês':'Totais por dia'});
+  const svg=svgEl('svg',{width,height,role:'group','aria-label':title});
   for(let i=0;i<=4;i++){
     const value=low+(high-low)*i/4, pos=y(value);
     svg.append(svgEl('line',{x1:left,y1:pos,x2:line?width-16:'98%',y2:pos,stroke:'#d9e4f1'}),svgEl('text',{x:left-9,y:pos+4,'text-anchor':'end'},new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(value/100)));
@@ -183,7 +183,7 @@ function plot(id,values,format,pick,selected,line,overdueDates) {
   wrapper.append(svg);
   $(id).replaceChildren(wrapper);
 }
-function bars(id,values,pick,selected) {
+function bars(id,values,pick,selected,format=cash,labelFor=key=>key) {
   if(!values.length) return empty(id);
   const list=document.createElement('div');
   list.className='bars';
@@ -192,13 +192,13 @@ function bars(id,values,pick,selected) {
     const item=document.createElement(pick?'button':'div');
     item.className='bar-item';
     const label=document.createElement('span'),track=document.createElement('span'),fill=document.createElement('i'),total=document.createElement('strong');
-    label.textContent=key;
+    label.textContent=labelFor(key);
     track.className='track';
     track.setAttribute('aria-hidden','true');
     fill.style.width=100*Math.abs(value)/max+'%';
     track.append(fill);
     total.className='bar-value';
-    total.textContent=cash(value);
+    total.textContent=format(value);
     item.append(label,track,total);
     if(pick){
       item.setAttribute('aria-pressed',String(selected===key));
@@ -503,13 +503,15 @@ for(const button of document.querySelectorAll('.bottom-nav button')){
       $('confirm-import').showModal();
       return;
     }
-    if(name!=='importacao'&&!hasImport){
+    if(name!=='revenue'&&!hasImport){
+      screen('importacao');
       message('Importe uma planilha para acessar esta tela.');
       $('file').focus();
       return;
     }
     if(name==='entries') renderEntries();
     screen(name);
+    if(name==='revenue') renderRevenue();
     $(name).focus({preventScroll:true});
   };
 }
@@ -517,7 +519,7 @@ const swipeArea=document.querySelector('main');
 let tabSwipe=null;
 swipeArea.addEventListener('touchstart',event=>{
   tabSwipe=null;
-  if(!narrowHeader?.matches||activeScreen==='importacao'||event.touches.length!==1) return;
+  if(!narrowHeader?.matches||!['dashboard','entries'].includes(activeScreen)||event.touches.length!==1) return;
   const scrollable=event.target.closest('.plot,.table-scroll');
   if(scrollable&&scrollable.scrollWidth>scrollable.clientWidth) return;
   const touch=event.touches[0];
