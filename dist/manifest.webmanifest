@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Vale | Gestão Financeira",
+  "short_name": "Vale Gestão",
+  "description": "Acompanhe despesas, lançamentos e vencimentos.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0d2353",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
