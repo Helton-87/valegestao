@@ -2,10 +2,10 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'vale-shell:' + scope + ':';
-const cacheName = cachePrefix + '6';
+const cacheName = cachePrefix + '7';
 const indexURL = new URL('index.html', scope).href;
 const assets = new Set([
-  'index.html', 'style.css', 'app.js', 'revenue.js', 'xlsx.min.js', 'vale-logo.svg',
+  'index.html', 'style.css', 'app.js', 'xlsx.min.js', 'vale-logo.svg',
   'manifest.webmanifest', 'vale-app-192.png', 'vale-app-512.png'
 ].map(path => new URL(path, scope).href));
 
