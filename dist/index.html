@@ -14,6 +14,7 @@
 </div></section>
 <section id="dashboard" aria-labelledby="dashboard-title" tabindex="-1" hidden>
 <div class="kpis"><button type="button" class="card kpi" id="show-open" aria-pressed="true"><span>Em Aberto</span><strong id="open"></strong><small id="open-count"></small></button><button type="button" class="card kpi overdue" id="show-late" aria-pressed="false"><span>Vencido</span><strong id="late"></strong><small id="late-count"></small></button>
+<button type="button" class="card kpi" id="show-today" aria-pressed="false"><span>Vence hoje</span><strong id="today-total"></strong><small id="today-count"></small></button>
 <div class="card kpi collection-kpi"><label for="collection-choice">Por Coleção</label><strong id="collection-total" aria-live="polite"></strong><select id="collection-choice"></select></div></div>
 <div class="dashboard-charts"><div class="dashboard-timeline"><section class="card chart" id="monthly-section"><h2>Total por mês</h2><p class="chart-hint">Selecione um mês para consultar os vencimentos.</p><div id="monthly"></div></section>
 <section class="card chart" id="daily-section" hidden><div class="daily-heading"><h2 id="daily-title">Despesas por Dia</h2><button type="button" class="secondary" id="back-monthly">Voltar ao total por mês</button></div><p>Selecione um dia para ver as categorias.</p><div id="daily"></div></section>
