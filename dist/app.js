@@ -256,6 +256,11 @@ function render(){
   const today=localDate(new Date());
   const periodRows=filterRecords(filters).filter(r=>!month||r.date.slice(0,7)===month);
   const open=periodRows.filter(isOpen);
+  const dueToday=records.filter(r=>isOpen(r)&&r.date===today);
+  const todayMode=filters.period==='today'&&filters.from===today&&filters.to===today&&(statusFilter??'open')==='open';
+  $('today-total').textContent=cash(sum(dueToday));
+  $('today-count').textContent=dueToday.length+' título(s)';
+  $('show-today').setAttribute('aria-pressed',String(todayMode));
   const late=open.filter(r=>r.date<today);
   const statusRows=filterStatus(periodRows,statusFilter??'open',today);
   if(categoryFilter&&!statusRows.some(r=>r.category===categoryFilter)) categoryFilter=null;
@@ -269,13 +274,14 @@ function render(){
   $('monthly-section').hidden=Boolean(month);
   if(!month) plot('monthly',group(rows,r=>r.date.slice(0,7)).sort(chronological),displayMonth,key=>{month=key;day=category=categoryFilter=null;render();reveal('daily-section');},month,true);
   $('daily-section').hidden=!month;
-  $('titles-section').hidden=!category;
+  $('titles-section').hidden=!category&&!todayMode;
+  if(todayMode) renderExpenseTable('titles',rows.filter(r=>!category||r.category===category),showExpense);
   if(month){
     plot('daily',group(rows,r=>r.date).filter(([,total])=>total!==0).sort(chronological),key=>key.slice(-2),key=>{day=day===key?null:key;category=categoryFilter=null;render();reveal(day?'categories-section':'daily-section');},day,false,new Set(rows.filter(r=>late.includes(r)).map(r=>r.date)));
   }
   const categoryRows=day?rows.filter(r=>r.date===day):statusRows;
   if(day&&category){
-    renderExpenseTable('titles',categoryRows.filter(r=>r.category===category));
+    renderExpenseTable('titles',categoryRows.filter(r=>r.category===category),todayMode?showExpense:undefined);
   }
   const categories=group(categoryRows,r=>r.category).sort(ranked);
   bars('categories',categories,key=>{
@@ -340,6 +346,15 @@ for(const status of ['open','late']){
     render();
   };
 }
+
+$('show-today').onclick=()=>{
+  const today=localDate(new Date());
+  filters={from:today,to:today,period:'today'};
+  statusFilter='open';
+  month=day=category=categoryFilter=null;
+  render();
+  renderEntries();
+};
 
 const filterForm=$('filter-form');
 const filterDialog=$('filters');
