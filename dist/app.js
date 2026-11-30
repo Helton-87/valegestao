@@ -157,7 +157,7 @@ function plot(id,values,format,pick,selected,line,overdueDates) {
   const svg=svgEl('svg',{width,height,role:'group','aria-label':line?'Totais por mês':'Totais por dia'});
   for(let i=0;i<=4;i++){
     const value=low+(high-low)*i/4, pos=y(value);
-    svg.append(svgEl('line',{x1:left,y1:pos,x2:line?width-16:'98%',y2:pos,stroke:'#d9e4f1'}),svgEl('text',{x:left-9,y:pos+4,'text-anchor':'end'},new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(value/100)));
+    svg.append(svgEl('line',{x1:left,y1:pos,x2:line?width-16:'98%',y2:pos,stroke:'#D5C9B5'}),svgEl('text',{x:left-9,y:pos+4,'text-anchor':'end'},new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(value/100)));
   }
   if(line){
     let curve='M '+x(0)+' '+y(values[0][1]);
@@ -166,7 +166,7 @@ function plot(id,values,format,pick,selected,line,overdueDates) {
       curve+=' C '+middle+' '+y(values[i-1][1])+', '+middle+' '+y(values[i][1])+', '+x(i)+' '+y(values[i][1]);
     }
     const area=curve+' L '+x(values.length-1)+' '+y(0)+' L '+x(0)+' '+y(0)+' Z';
-    svg.append(svgEl('path',{d:area,fill:'#e4effa'}),svgEl('path',{d:curve,fill:'none',stroke:'#15588f','stroke-width':3}));
+    svg.append(svgEl('path',{d:area,fill:'#E8E0D1'}),svgEl('path',{d:curve,fill:'none',stroke:'#172D4D','stroke-width':3}));
   }
   values.forEach(([key,value],i)=>{
     const label=format(key), pos=y(value), axis=y(0), barWidth=Math.min(38,step*.58);
@@ -174,7 +174,7 @@ function plot(id,values,format,pick,selected,line,overdueDates) {
     const detail=label+' · '+cash(value)+(overdue?' · Vencido':'');
     const item=svgEl('g',{role:'button',tabindex:0,'aria-label':detail,'aria-pressed':String(selected===key)});
     item.append(svgEl('title',{},detail),svgEl('rect',{x:x(i)-step/2,y:top-10,width:step,height:height-top,fill:'transparent'}));
-    item.append(line?svgEl('circle',{class:'mark',cx:x(i),cy:pos,r:6,fill:'#15588f',stroke:'white','stroke-width':2}):svgEl('rect',{class:overdue?'mark overdue-bar':'mark',x:x(i)-barWidth/2,y:Math.min(pos,axis),width:barWidth,height:Math.max(2,Math.abs(axis-pos)),rx:4,fill:'#337ab6'}));
+    item.append(line?svgEl('circle',{class:'mark',cx:x(i),cy:pos,r:6,fill:'#172D4D',stroke:'white','stroke-width':2}):svgEl('rect',{class:overdue?'mark overdue-bar':'mark',x:x(i)-barWidth/2,y:Math.min(pos,axis),width:barWidth,height:Math.max(2,Math.abs(axis-pos)),rx:4,fill:'#B58A45'}));
     item.append(svgEl('text',{x:x(i),y:bottom+23,'text-anchor':'middle'},label));
     item.addEventListener('click',()=>pick(key));
     item.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();pick(key);}});
@@ -638,7 +638,7 @@ function makeEntriesImage(){
   canvas.width=Math.floor(1200*scale);
   canvas.height=Math.floor(height*scale);
   ctx.scale(scale,scale);
-  const ink='#10264a', teal='#087b89';
+  const ink='#172D4D', teal='#172D4D';
   function panel(x,y,w,h,r,fill){
     ctx.fillStyle=fill;
     ctx.beginPath();
@@ -657,57 +657,57 @@ function makeEntriesImage(){
     write(amountFormat.format(amount/100),1112,y,27,ink,750,'right',148);
   }
   const background=ctx.createLinearGradient(0,0,0,height);
-  background.addColorStop(0,'#f6fafb');
-  background.addColorStop(1,'#dff6f6');
+  background.addColorStop(0,'#F4F1EA');
+  background.addColorStop(1,'#E8E0D1');
   ctx.fillStyle=background;
   ctx.fillRect(0,0,1200,height);
-  panel(-120,-170,830,435,210,'#d2f2f1');
-  panel(640,-235,740,430,210,'#e8f9fa');
-  panel(66,72,108,108,22,'#075d6a');
-  panel(78,97,84,71,9,'#fff');
-  panel(78,97,84,21,0,'#91e1e3');
+  panel(-120,-170,830,435,210,'#E8E0D1');
+  panel(640,-235,740,430,210,'#F4F1EA');
+  panel(66,72,108,108,22,'#172D4D');
+  panel(78,97,84,71,9,'#F4F1EA');
+  panel(78,97,84,21,0,'#B58A45');
   panel(94,63,9,29,0,teal);
   panel(138,63,9,29,0,teal);
   for(let i=0;i<6;i++) panel(94+(i%3)*24,127+Math.floor(i/3)*18,10,10,2,teal);
   write('RELATÓRIO',214,122,62,ink,800);
   write('FINANCEIRO',214,185,62,teal,800);
-  write('CONTAS A PAGAR  •  BellaNoa',214,229,28,'#075d6a',500);
+  write('CONTAS A PAGAR  •  BellaNoa',214,229,28,'#172D4D',500);
   panel(748,190,392,59,30,teal);
-  write(interval.toUpperCase(),944,227,23,'#fff',750,'center',364);
+  write(interval.toUpperCase(),944,227,23,'#F4F1EA',750,'center',364);
 
   const weekday=new Intl.DateTimeFormat('pt-BR',{weekday:'long',timeZone:'UTC'});
   let y=260;
   for(const {date,rows,height:cardHeight} of sections){
-    ctx.shadowColor='#18495526';
+    ctx.shadowColor='#172D4D26';
     ctx.shadowBlur=14;
     ctx.shadowOffsetY=6;
-    panel(60,y,1080,cardHeight,23,'#fff');
+    panel(60,y,1080,cardHeight,23,'#F4F1EA');
     ctx.shadowBlur=ctx.shadowOffsetY=0;
-    panel(76,y+16,245,cardHeight-32,20,'#dbf5f5');
+    panel(76,y+16,245,cardHeight-32,20,'#E8E0D1');
     write(displayDay(date),198,y+68,36,ink,800,'center',226);
     write(weekday.format(utcDate(date)).toUpperCase(),198,y+105,22,teal,750,'center',224);
     let rowY=y+17;
-    if(!rows.length) write('Sem lançamentos no filtro',344,rowY+34,27,'#536e7d',650);
+    if(!rows.length) write('Sem lançamentos no filtro',344,rowY+34,27,'#45566B',650);
     for(const [index,row] of rows.entries()){
       row.lines.forEach((line,i)=>write(line,344,rowY+30+i*30,25,ink,400,'left',548));
       writeAmount(row.amount,rowY+30);
       rowY+=16+row.lines.length*30;
       if(index<rows.length-1){
-        ctx.fillStyle='#cce9eb';
+        ctx.fillStyle='#D5C9B5';
         ctx.fillRect(344,rowY,768,1);
       }
     }
     const subtotalY=y+cardHeight-64;
-    panel(336,subtotalY,788,52,16,'#c5eeee');
+    panel(336,subtotalY,788,52,16,'#E8E0D1');
     write('Subtotal do dia '+displayDay(date).slice(0,5),352,subtotalY+34,24,ink,750);
     writeAmount(sum(rows),subtotalY+35);
     y+=cardHeight+16;
   }
   panel(60,y+4,1080,226,30,teal);
-  write('TOTAL A PAGAR NO PERÍODO',600,y+50,24,'#dbfafa',750,'center');
-  write(cash(sum(expenses)),600,y+133,79,'#fff',800,'center',1000);
+  write('TOTAL A PAGAR NO PERÍODO',600,y+50,24,'#E8E0D1',750,'center');
+  write(cash(sum(expenses)),600,y+133,79,'#F4F1EA',800,'center',1000);
   const count=expenses.length===1?'1 LANÇAMENTO':expenses.length+' LANÇAMENTOS';
-  write(interval.toUpperCase()+'  •  '+count,600,y+190,23,'#dbfafa',750,'center');
+  write(interval.toUpperCase()+'  •  '+count,600,y+190,23,'#E8E0D1',750,'center');
   ctx.fillStyle=teal;
   ctx.fillRect(130,y+309,270,2);
   ctx.fillRect(800,y+309,270,2);
@@ -715,7 +715,7 @@ function makeEntriesImage(){
   ctx.textAlign='center';
   ctx.fillStyle=ink;
   ctx.fillText('BellaNoa',600,y+309);
-  write('MODA INFANTIL E TEEN',600,y+348,22,'#075d6a',750,'center');
+  write('MODA INFANTIL E TEEN',600,y+348,22,'#172D4D',750,'center');
 
   const data=canvas.toDataURL('image/png').split(',')[1];
   if(!data) throw new Error('Não foi possível gerar a imagem.');
