@@ -219,3 +219,13 @@ footer{color:#626262;border-color:#e3e2df}
  .bottom-nav{background:#fff;border:0;border-right:1px solid #e9e8e5;box-shadow:none;padding:24px 12px}
  .bottom-nav button{border-radius:16px}
 }
+
+/* Compact category labels; preserve chart behavior. */
+#categories .bar-item{grid-template-columns:minmax(0,1.65fr) minmax(24px,1fr) auto;gap:8px;font-size:.78rem;padding-inline:2px}
+#categories .bar-item>span:first-child{font-size:.75rem;line-height:1.25;letter-spacing:-.025em;overflow-wrap:normal}
+#categories .bar-value{font-size:.75rem;white-space:nowrap}
+@media(max-width:767px){
+ #categories .bar-item{grid-template-columns:minmax(0,1.9fr) minmax(18px,.65fr) auto;gap:5px}
+ #categories .bar-item>span:first-child{font-size:.6875rem;letter-spacing:-.035em}
+ #categories .bar-value{font-size:.6875rem}
+}
