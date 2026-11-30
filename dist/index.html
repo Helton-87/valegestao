@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Importe sua planilha e acompanhe suas despesas por vencimento."><meta name="theme-color" content="#172D4D"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="vale-app-192.png"><link rel="apple-touch-icon" href="vale-app-192.png"><title>Vale &#124; Gestão Financeira</title><link rel="stylesheet" href="style.css"><script defer src="xlsx.min.js"></script><script defer src="app.js"></script></head>
 <body>
-<header><div class="top"><a class="brand" href="#importacao" aria-label="Vale | Gestão Financeira, importação"><img class="brand-icon" src="vale-logo.svg" alt="" width="38" height="38"><span class="brand-name">Vale | Gestão Financeira<span class="brand-subtitle" id="dashboard-title">Dashboard Financeiro</span></span></a><div class="header-actions" id="header-actions"><button type="button" id="open-filters" class="secondary" aria-haspopup="dialog" hidden aria-label="Filtros" title="Filtros"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></svg><span>Filtros</span></button><button type="button" class="secondary" id="clear-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar Filtro</span></button><button type="button" class="secondary" id="clear-entry-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar Filtro</span></button></div></div></header>
-<main>
+<a class="skip-link" href="#main-content">Ir para o conteúdo</a>
+<header><div class="top"><a class="brand" href="#importacao" aria-label="Vale | Gestão Financeira, importação"><img class="brand-icon" src="vale-logo.svg" alt="" width="38" height="38"><span class="brand-name">Vale | Gestão Financeira<span class="brand-subtitle" id="dashboard-title">Dashboard Financeiro</span></span></a><div class="header-actions" id="header-actions"><button type="button" id="open-filters" class="secondary" aria-haspopup="dialog" hidden aria-label="Filtros" title="Filtros"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></svg><span>Filtros</span></button><button type="button" class="secondary" id="clear-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar</span></button><button type="button" class="secondary" id="clear-entry-filters" hidden aria-label="Limpar Filtro" title="Limpar Filtro"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg><span>Limpar</span></button></div></div></header>
+<main id="main-content">
 <section id="importacao">
 <div class="hero"><span class="eyebrow">CONTAS A PAGAR</span><h1>Gestão Financeira</h1><p>Importe sua planilha para acompanhar despesas e vencimentos.</p></div>
 <div class="layout">
@@ -14,9 +15,9 @@
 <section id="dashboard" aria-labelledby="dashboard-title" tabindex="-1" hidden>
 <div class="kpis"><button type="button" class="card kpi" id="show-open" aria-pressed="true"><span>Em Aberto</span><strong id="open"></strong><small id="open-count"></small></button><button type="button" class="card kpi overdue" id="show-late" aria-pressed="false"><span>Vencido</span><strong id="late"></strong><small id="late-count"></small></button>
 <div class="card kpi collection-kpi"><label for="collection-choice">Por Coleção</label><strong id="collection-total" aria-live="polite"></strong><select id="collection-choice"></select></div></div>
-<div class="dashboard-charts"><div class="dashboard-timeline"><section class="card chart" id="monthly-section"><h2>Total por Mês</h2><div id="monthly"></div></section>
+<div class="dashboard-charts"><div class="dashboard-timeline"><section class="card chart" id="monthly-section"><h2>Total por mês</h2><p class="chart-hint">Selecione um mês para consultar os vencimentos.</p><div id="monthly"></div></section>
 <section class="card chart" id="daily-section" hidden><div class="daily-heading"><h2 id="daily-title">Despesas por Dia</h2><button type="button" class="secondary" id="back-monthly">Voltar ao total por mês</button></div><p>Selecione um dia para ver as categorias.</p><div id="daily"></div></section>
-</div><div class="dashboard-breakdown"><section class="card chart" id="categories-section"><h2>Despesas por Categoria</h2><div id="categories"></div></section>
+</div><div class="dashboard-breakdown"><section class="card chart" id="categories-section"><h2>Despesas por categoria</h2><p class="chart-hint">Selecione uma categoria para detalhar as despesas.</p><div id="categories"></div></section>
 <section class="card chart" id="titles-section" hidden><h2 id="titles-title">Descrição das Despesas</h2><div class="table-scroll"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="titles"></tbody></table></div></section>
 <section class="card chart" id="descriptions-section" hidden><h2>Despesas por Descrição</h2><div id="descriptions"></div></section></div>
 <div class="dashboard-summary">
@@ -27,8 +28,8 @@
 <section id="entries" aria-labelledby="entries-title" tabindex="-1" hidden>
 <section class="card chart">
 <div class="daily-heading" id="entries-heading"><h2 id="entries-title">Lançamentos</h2><strong id="entries-total" role="status" hidden></strong><button type="button" class="secondary" id="open-entry-filters" aria-haspopup="dialog" hidden aria-label="Filtros" title="Filtros"><svg class="filter-action-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></svg><span>Filtros</span></button></div>
-<p id="entries-prompt" role="status">Use Filtros para escolher o que deseja ver por data de vencimento, categoria, descrição, fornecedor ou status.</p><div class="table-scroll" id="entries-table" hidden><table aria-labelledby="entries-title"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="entry-rows"></tbody></table></div>
-<p id="entries-empty" hidden>Nenhum lançamento encontrado.</p>
+<p id="entries-prompt" role="status">Selecione Filtros para consultar os lançamentos por período, categoria, fornecedor ou status.</p><div class="table-scroll" id="entries-table" hidden><table aria-labelledby="entries-title"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="entry-rows"></tbody></table></div>
+<p id="entries-empty" hidden>Nenhum lançamento encontrado. Altere os filtros para tentar novamente.</p>
 <button type="button" id="share-entries" class="primary" aria-label="Compartilhar lançamentos em PNG" title="Compartilhar lançamentos" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 11 8-5m-8 7 8 5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg></button>
 <p id="share-feedback" role="status" hidden></p>
 </section>
@@ -65,8 +66,8 @@
 <div class="period-options">
 <button type="button" class="secondary" data-period="today">Hoje</button>
 <button type="button" class="secondary" data-period="week">7 dias</button>
-<button type="button" class="secondary" data-period="custom" aria-controls="range-calendar" aria-expanded="false">Período</button>
-<button type="button" class="secondary" data-period="all">Sem período</button>
+<button type="button" class="secondary" data-period="custom" aria-controls="range-calendar" aria-expanded="false">Personalizado</button>
+<button type="button" class="secondary" data-period="all">Todas as datas</button>
 </div>
 <input type="hidden" name="from"><input type="hidden" name="to"><input type="hidden" name="period">
 <div id="range-calendar" hidden>
@@ -82,7 +83,7 @@
 <label>Fornecedor<select name="supplier"></select></label>
 <label>Status<select name="status"></select></label>
 </div>
-<div class="filter-actions"><button id="cancel-filters" type="button" class="secondary">Cancelar</button><button class="primary">Aplicar filtros</button></div>
+<div class="filter-actions"><button id="cancel-filters" type="button" class="secondary">Cancelar</button><button type="submit" class="primary">Aplicar filtros</button></div>
 </form></dialog><footer><span>Vale Gestão Financeira</span></footer>
 <nav class="bottom-nav" hidden aria-label="Navegação principal">
 <button type="button" data-screen="importacao" aria-haspopup="dialog" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>Importar</button>

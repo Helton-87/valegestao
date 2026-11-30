@@ -90,13 +90,12 @@ async function loadFile(file) {
   } catch(error){if(run===importRun) message(error.message||'Não foi possível ler o arquivo.',true);}
 }
 function updateEntryFilterButton(){
-  $('open-entry-filters').hidden=activeScreen!=='entries'||$('entries-prompt').hidden;
+  $('open-entry-filters').hidden=activeScreen!=='entries';
 }
 const narrowHeader=window.matchMedia?.('(max-width:767px)');
 function placeEntryFilterButton(){
   const button=$('open-entry-filters');
-  if(narrowHeader?.matches) $('header-actions').prepend(button);
-  else $('entries-heading').append(button);
+  $('header-actions').prepend(button);
 }
 narrowHeader?.addEventListener('change',placeEntryFilterButton);
 placeEntryFilterButton();
@@ -113,7 +112,7 @@ function screen(name){
     if(button.dataset.screen===name) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
-  $('dashboard-title').textContent=name==='entries'?'Lançamentos':'Dashboard Financeiro';
+  $('dashboard-title').textContent=name==='entries'?'Lançamentos':name==='importacao'?'Importar planilha':'Dashboard Financeiro';
   window.scrollTo(0,0);
 }
 function start(data){
@@ -463,7 +462,7 @@ filterForm.onsubmit=event=>{
   render();
   renderEntries();
   if(activeScreen==='entries'){
-    ($('open-entry-filters').hidden?$('clear-entry-filters'):$('open-entry-filters')).focus();
+    $('open-entry-filters').focus();
   }
 };
 $('clear-filters').onclick=$('clear-entry-filters').onclick=()=>{
