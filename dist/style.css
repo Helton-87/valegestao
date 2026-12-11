@@ -234,7 +234,7 @@ footer{color:#626262;border-color:#e3e2df}
 #dashboard #show-today{background:var(--accent);color:#171717;grid-column:1/-1;min-height:90px}
 #dashboard #show-today small{color:#333}
 #dashboard #show-today[aria-pressed=true]{background:var(--accent);box-shadow:inset 0 0 0 2px #171717}
-@media(min-width:768px){#dashboard .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}#dashboard #show-today{grid-column:auto}}
+@media(min-width:768px){#dashboard .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#dashboard #show-today{grid-column:auto}}
 
 
 /* Vale Gestão — identidade premium: verde profundo, branco e cinza mineral */
